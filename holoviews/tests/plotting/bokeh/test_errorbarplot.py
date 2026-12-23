@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
-from bokeh.models import CategoricalColorMapper, LinearColorMapper
+from bokeh.models import CategoricalColorMapper, LinearColorMapper, TeeHead
 
 import holoviews as hv
 from holoviews.plotting.bokeh.util import property_to_dict
@@ -166,3 +166,17 @@ class TestErrorBarsPlot(TestBokehPlot):
         glyph = plot.handles["glyph"]
         assert_data_equal(cds.data["line_width"], np.array([1, 4, 8]))
         assert property_to_dict(glyph.line_width) == {"field": "line_width"}
+
+    def test_errorbars_cap_color(self):
+        bars = hv.ErrorBars([(1, 3, 0.1), (2, 4, 0.2)]).opts(color="red")
+        glyph = bokeh_renderer.get_plot(bars).handles["glyph"]
+        assert glyph.lower_head.line_color == "red"
+        assert glyph.upper_head.line_color == "red"
+
+    def test_errorbars_custom_caps(self):
+        bars = hv.ErrorBars([(1, 3, 0.1), (2, 4, 0.2)]).opts(
+            color="red", lower_head=None, upper_head=TeeHead(line_color="blue")
+        )
+        glyph = bokeh_renderer.get_plot(bars).handles["glyph"]
+        assert glyph.lower_head is None
+        assert glyph.upper_head.line_color == "blue"
