@@ -676,6 +676,10 @@ class ErrorPlot(ColorbarPlot):
         properties = mpl_to_bokeh(properties)
         plot_method = self._plot_methods["single"]
         glyph = plot_method(**dict(properties, **mapping))
+        if isinstance(glyph.line_color, str):
+            for name in ("lower_head", "upper_head"):
+                if name not in properties:
+                    getattr(glyph, name).line_color = glyph.line_color
         plot.add_layout(glyph)
         return None, glyph
 
